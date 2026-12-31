@@ -204,9 +204,11 @@ def multiprocess_split_text_list(text_split_list: list, freeze: bool = False):
 
     for p in producers:
         p.join()
+
+    # A large result can fill the pipe and keep the consumer from exiting.
+    filter_word_dict = consumer_result_q.get()
     consumer.join()
 
-    filter_word_dict = consumer_result_q.get()
     seged_word_list_lists = [producer_results[i + 1][0] for i in range(n)]
     max_length = max(producer_results[i + 1][1] for i in range(n))
     seged_word_iter = chain.from_iterable(seged_word_list_lists)
